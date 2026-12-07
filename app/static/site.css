@@ -79,6 +79,8 @@ p { color: var(--muted); line-height: 1.5; }
 .status-waiting { background: #fff0cb; color: #654500; }
 .status-resolved, .status-closed { background: #d8efe1; color: #155238; }
 .tabs { display: flex; flex-wrap: wrap; gap: .55rem; }
+.dorm-filter { margin-top: 1rem; }
+.dorm-filter select { width: auto; max-width: 100%; }
 .ticket-row { color: var(--ink); text-decoration: none; }
 .ticket-row:hover { border-color: var(--blue); }
 .ticket-row div { flex: 1 1 14rem; min-width: 0; }
@@ -131,3 +133,4 @@ th, td { padding: .7rem; border-bottom: 1px solid var(--line); }
     .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer-inner > a:last-child { margin: 0; }
 }
+.contact-news { margin-top: 1.2rem; }

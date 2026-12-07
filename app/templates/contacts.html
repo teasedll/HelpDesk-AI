@@ -5,8 +5,8 @@
     <div class="split contact-heading">
         <div>
             <h1>Контакты</h1>
-            {% if selected_dorm %}
-            <span class="badge badge-blue">Общежитие №{{ selected_dorm }}</span>
+            {% if dorm %}
+            <span class="badge badge-blue">Общежитие №{{ dorm.number }}</span>
             <a href="{{ url_for('dormitories') }}">Изменить</a>
             {% else %}
             <p>Выбери общежитие, чтобы увидеть его контакты.</p>
@@ -16,18 +16,25 @@
         <img class="illustration" src="{{ url_for('static', filename='img/contact-cat.webp') }}" alt="">
     </div>
     <div class="contact-list">
-        {% if selected_dorm %}
-        {% for heading, description, phone in [('Комендант', 'Вопросы заселения и проживания', dorm_contacts.get('commandant')), ('Дежурный', 'Срочные бытовые вопросы', dorm_contacts.get('duty'))] %}
+        {% if dorm %}
         <article class="contact-card">
-            <div><h2>{{ heading }}</h2><p>Общежитие №{{ selected_dorm }} · {{ description }}</p></div>
-            {% if phone %}<a href="tel:{{ phone }}">{{ phone }}</a>{% else %}<span class="badge">Телефон уточняется</span>{% endif %}
+            <div>
+                <h2>Общежитие №{{ dorm.number }}</h2>
+                {% if dorm.address %}<p>{{ dorm.address }}</p>{% endif %}
+            </div>
+            {% if phone_url %}
+            <a class="button button-soft" href="{{ phone_url }}">{{ dorm.contact_phone }}</a>
+            {% endif %}
+            {% if vk_url %}
+            <a class="button button-soft" href="{{ vk_url }}" target="_blank" rel="noopener noreferrer">Об общежитии в ВК ↗</a>
+            {% elif not phone_url %}<span>Контакт уточняется</span>{% endif %}
         </article>
-        {% endfor %}
         {% endif %}
         <article class="contact-card" id="developers">
             <div><h2>Техподдержка</h2><p>Команда разработчиков · вопросы по работе сайта и формы обращения</p></div>
-            {% if developer_email %}<a class="button button-soft" href="mailto:{{ developer_email }}">Написать разработчикам</a>{% else %}<span class="badge">Контакт уточняется</span>{% endif %}
+            {% if developer_email %}<a class="button button-soft" href="mailto:{{ developer_email }}">{{ developer_email }}</a>{% else %}<span class="badge">Контакт уточняется</span>{% endif %}
         </article>
     </div>
+    <p class="contact-news"><a href="https://vk.com/wall-11163281_19819" target="_blank" rel="noopener noreferrer">Информация об общежитиях в ВК ↗</a></p>
 </section>
 {% endblock %}

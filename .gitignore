@@ -237,3 +237,8 @@ venv/
 # IDE
 .idea/
 .vscode/
+
+# Runtime state and private backups
+instance/
+backups/
+*.dump

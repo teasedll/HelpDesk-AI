@@ -11,16 +11,27 @@
     </div>
     <nav class="tabs" aria-label="Фильтр по статусу">
         {% for value, label in [('', 'Все'), ('active', 'В работе'), ('resolved', 'Решённые')] %}
-        <a class="button button-soft" href="{{ url_for('tickets', status=value) }}"{% if value == status_filter %} aria-current="page"{% endif %}>{{ label }}</a>
+        <a class="button button-soft" href="{{ url_for('tickets', status=value, dorm=dorm_filter or None) }}"{% if value == status_filter %} aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
     </nav>
+    <form class="actions dorm-filter" method="get" action="{{ url_for('tickets') }}">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <label for="dorm-filter">Общежитие</label>
+        <select id="dorm-filter" name="dorm">
+            <option value="">Все общежития</option>
+            {% for number in dorm_numbers %}
+            <option value="{{ number }}"{% if dorm_filter == number %} selected{% endif %}>№{{ number }}</option>
+            {% endfor %}
+        </select>
+        <button class="button button-soft">Применить</button>
+    </form>
     <ul class="ticket-list">
         {% for ticket in tickets %}
         <li>
             <a class="ticket-row" href="{{ url_for('ticket_detail', ticket_id=ticket.ticket_id) }}">
                 <div>
                     <strong>{{ ticket.title }}</strong>
-                    <p>№{{ ticket.ticket_id }}{% if ticket.created_at %} · {{ ticket.created_at.strftime('%d.%m.%Y') }}{% endif %}{% if ticket.category %} · {{ ticket.category }}{% endif %}{% if g.user.role != 'USER' %} · {{ ticket.author }}{% endif %}</p>
+                    <p>№{{ ticket.ticket_id }}{% if ticket.created_at %} · {{ ticket.created_at.strftime('%d.%m.%Y') }}{% endif %}{% if ticket.dorm_number %} · Общежитие №{{ ticket.dorm_number }}{% endif %}{% if ticket.room %} · Комната {{ ticket.room }}{% endif %}{% if ticket.category %} · {{ ticket.category }}{% endif %}{% if g.user.role != 'USER' %} · {{ ticket.author }}{% endif %}</p>
                 </div>
                 <span class="badge status-{{ ticket.status|lower }}">{{ status_labels.get(ticket.status, ticket.status) }}</span>
                 <span class="ticket-arrow" aria-hidden="true">›</span>
