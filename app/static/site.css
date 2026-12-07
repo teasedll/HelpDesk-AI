@@ -95,6 +95,8 @@ p { color: var(--muted); line-height: 1.5; }
 .timeline li::marker { color: var(--blue); }
 time { font-size: .9rem; color: var(--muted); }
 .comments { margin-top: 1rem; }
+.ai-summary { margin-block: 1rem; }
+.ai-summary small { color: var(--muted); line-height: 1.5; }
 .comment { border-bottom: 1px solid var(--line); padding-block: .65rem; }
 .comments form { margin-top: 1rem; }
 .panel { padding: clamp(1rem, 3vw, 2rem); border-radius: 1.4rem; background: var(--sky); }

@@ -6,13 +6,26 @@
     <div class="split ticket-detail">
         <div>
             <div class="actions"><h1>{{ ticket.title }}</h1><span class="badge status-{{ ticket.status|lower }}">{{ status_labels.get(ticket.status, ticket.status) }}</span></div>
-            <p>№{{ ticket.ticket_id }}{% if ticket.created_at %} · {{ ticket.created_at.strftime('%d.%m.%Y') }}{% endif %}{% if ticket.category %} · {{ ticket.category }}{% endif %}</p>
+            <p>№{{ ticket.ticket_id }}{% if ticket.created_at %} · {{ ticket.created_at.strftime('%d.%m.%Y') }}{% endif %}{% if ticket.category %} · {{ category_labels.get(ticket.category, ticket.category) }}{% endif %}</p>
             {% if ticket.dorm_number %}
             <p>Общежитие №{{ ticket.dorm_number }}{% if ticket.room %} · Комната {{ ticket.room }}{% endif %}</p>
             {% endif %}
             {% if ticket.contact %}<p>Для связи: {{ ticket.contact }}</p>{% endif %}
             <p class="preline">{{ ticket.description }}</p>
             <p>Исполнитель: {{ assignee.name if assignee else 'Пока не назначен' }}</p>
+            {% if prediction %}
+            <section class="panel ai-summary" aria-label="Классификация обращения">
+                <h2>{{ 'ИИ определил категорию' if prediction_is_model else 'Учебный пример категории' }}</h2>
+                <p><strong>{{ category_labels.get(prediction.category, prediction.category) }}</strong></p>
+                {% if prediction_is_model %}
+                <p>Оценка модели: {{ '%.0f'|format(prediction.confidence * 100) }}%</p>
+                <small>Модель обучена на вымышленных обращениях и может ошибаться. Эта оценка не означает точность на реальных заявках.</small>
+                {% if g.user.role in ('SUPPORT', 'ADMIN') %}<p><small>Версия: {{ prediction.model_version }}</small></p>{% endif %}
+                {% else %}
+                <small>Этот прогноз заранее подготовлен для учебных данных. Новая модель обрабатывает обращения при их создании.</small>
+                {% endif %}
+            </section>
+            {% endif %}
             {% if attachments %}
             <h2>Вложения</h2>
             <ul>{% for attachment in attachments %}

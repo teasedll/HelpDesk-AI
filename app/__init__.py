@@ -15,7 +15,7 @@ from psycopg.errors import UniqueViolation
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
 from dotenv import load_dotenv
-from .ml import predict_category
+from .ml import CATEGORY_LABELS, predict_category
 from .security import reserve_login_attempt
 
 load_dotenv(Path(__file__).resolve().parents[1] / '.env')
@@ -182,6 +182,7 @@ def create_app(test_config=None):
         return {
             'csrf_token': lambda: session.get('csrf', ''),
             'selected_dorm': session.get('dorm'),
+            'category_labels': CATEGORY_LABELS,
             'status_labels': {
                 'NEW': 'Новое', 'IN_PROGRESS': 'В работе', 'WAITING': 'Ожидание',
                 'RESOLVED': 'Решено', 'CLOSED': 'Закрыто',
@@ -397,9 +398,14 @@ def create_app(test_config=None):
         attachments = query('SELECT attachment_id, file_name FROM attachments WHERE ticket_id=%s ORDER BY attachment_id',
                             (ticket_id,))
         assignee = query('SELECT name FROM users WHERE user_id=%s', (ticket['assigned_to'],), True) if ticket['assigned_to'] else None
+        prediction = query('''SELECT p.confidence, p.model_version, c.name AS category
+                FROM ml_predictions p JOIN categories c ON c.category_id=p.predicted_category_id
+                WHERE p.ticket_id=%s ORDER BY p.created_at DESC, p.prediction_id DESC LIMIT 1''',
+                           (ticket_id,), True)
         return render_template('ticket_detail.html', ticket=ticket, comments=comments,
                                history=history, statuses=statuses, staff=staff,
-                               assignee=assignee, attachments=attachments)
+                               assignee=assignee, attachments=attachments, prediction=prediction,
+                               prediction_is_model=bool(prediction and prediction['model_version'].startswith('tfidf-logreg-dorm-v1-')))
 
     @app.post('/tickets/<int:ticket_id>/comment')
     @login_required

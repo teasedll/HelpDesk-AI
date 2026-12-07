@@ -26,6 +26,7 @@
         </label>
         <label>Тема<input name="title" maxlength="200" placeholder="Например, не работает Wi-Fi" value="{{ request.form.get('title', '') }}" required></label>
         <label>Что случилось?<textarea name="description" maxlength="10000" rows="5" placeholder="Опиши проблему подробнее" required>{{ request.form.get('description', '') }}</textarea></label>
+        <p><small>После отправки учебная ИИ-модель предложит категорию по теме и описанию. Исполнителя назначает сотрудник.</small></p>
         <label>Приоритет
             <select name="priority_id" required>
                 {% for priority in priorities %}
